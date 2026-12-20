@@ -68,6 +68,7 @@ const TITLE = "for Fiona";
 const INPUT_PLACEHOLDER = "";
 const LOCKED_REPLY = "shhh can't see rn";
 const GIBBERISH_REPLY = "is that a word?";
+const BLANK_REPLY = "yeah im also at a loss for words, you're just too pretty";
 const POEM_EARLY_REPLY = "not ready yet, come back on Valentine's";
 
 // Unknown / wrong word replies (random pick)
@@ -155,11 +156,39 @@ const SECRETS = [
  {id:"n_homo",keys:["homosexual","homosexuals"],reply:"aw нумы"},
  {id:"n_imgay",keys:["im gay","i am gay"],reply:"no i am"},
  {id:"n_yourgay",keys:["youre gay","you are gay","ur gay"],reply:"no you are"},
- {id:"n_raine",keys:["raine"],reply:"yes, my love?"},
+ {id:"n_raine",keys:["raine","rainy","you"],reply:"yes, my love?"},
  {id:"n_princess",keys:["princess","принцесса"],reply:"нуты"},
- {id:"n_fiona",keys:["fiona"],reply:"the love of my life"},
+ {id:"n_fiona",keys:["fiona","me","i","fiona and me","me and fiona"],reply:"the love of my life"},
  {id:"n_gf",keys:["girlfriend"],reply:"teeheehee"},
- {id:"j_f1",keys:["f1","formula1","formula 1"],reply:"tutututu max verstapennnn"}
+ {id:"j_f1",keys:["f1","formula1","formula 1"],reply:"tutututu max verstapennnn"},
+ // greetings
+ {id:"g_hello",keys:["hello","hi","hey","hii","hiii","hiiii","hai","haii","hewwo","hey there","hello there"],replies:["HIIII YOU'RE HERE","HIII I MISSED YOU","HAIII"]},
+ {id:"g_please",keys:["please","pls","plz"],reply:"so polite! this makes me gay"},
+ {id:"g_thanks",keys:["thank you","thanks","thx","ty"],reply:"anything for you baby gril"},
+ {id:"g_bye",keys:["goodbye","bye","bye bye","see you","see ya","cya"],replies:["aw leaving so soon :c","i will see you soon!! you did great today <33","bye bye cutie 💓"]},
+ // meta
+ {id:"m_secret",keys:["secret","secrets"],reply:"[[REPLY FOR SECRET]]"},
+ {id:"m_password",keys:["password","password123"],reply:"[[REPLY FOR PASSWORD]]"},
+ {id:"m_help",keys:["help","hint","clue"],reply:"[[REPLY FOR HELP / HINT / CLUE]]"},
+ {id:"m_test",keys:["test","testing"],reply:"[[REPLY FOR TEST]]"},
+ {id:"m_yes",keys:["yes","yeah","yep","ye","yup","uh huh"],replies:["yeah","yep","ye","yup","uh huh"]},
+ {id:"m_no",keys:["no","nope","nah"],reply:"why not? :C"},
+ // mystery
+ {id:"t_code",keys:["code","cipher","key"],reply:"хаха, хитро!"},
+ {id:"t_life",keys:["life"],reply:"is it weird that i dont see it without you?"},
+ {id:"t_time",keys:["future","past"],reply:"present"},
+ {id:"t_god",keys:["god","devil","heaven","hell"],reply:"my only real devotion is you."},
+ // memes
+ {id:"i_87",keys:["87"],reply:"EIGHT SEVEEEEN!!!"},
+ {id:"i_69",keys:["69","31","52","sixty nine"],reply:"um.. 67?"},
+ {id:"i_67",keys:["67","six seven","sixty seven"],reply:"come on babe"},
+ {id:"i_yaoi",keys:["yaoi","yuri"],reply:"need dat"},
+ {id:"i_mlm",keys:["mlm"],reply:"landoscar"},
+ {id:"i_wlw",keys:["wlw"],reply:"omg is this a play about us"},
+ // catch-alls
+ {id:"f_cunt",keys:["cunt"],reply:"that's what you serve"},
+ {id:"f_sex",keys:["sex","porn","horny","nudes","naked","sexy","nsfw","kinky","hentai","boobs"],reply:"easy there, we're still counting down to your birthday keep this pg"},
+ {id:"f_swear",keys:["fuck","fucking","shit","bitch","damn","dammit","ass","asshole","bastard","crap","dick","piss","bullshit"],replies:["excuse you","and you kiss me with that mouth huh"]}
  // Link keyword example:
  // {id:"l_rick",keys:["rickroll"],reply:"you got me",link:"https://www.youtube.com/watch?v=dQw4w9WgXcQ",linkLabel:"rickroll"}
 ];
@@ -226,7 +255,7 @@ function collection(){
     const h=el("h3",null,"secrets");h.style.color="var(--acc2)";c.appendChild(h);
     found.forEach(a=>{
       const d=el("div","sec");d.appendChild(el("b",null,a.label||S.secrets[a.id].w||a.keys[0]));
-      d.appendChild(el("div",null,a.reply));
+      d.appendChild(el("div",null,S.secrets[a.id].r||a.reply));
       if(a.link)d.appendChild(linkBtn(a.link,a.linkLabel));
       c.appendChild(d);
     });
@@ -254,7 +283,7 @@ function wrong(raw){
 }
 
 function handle(raw){
-  const q=comp(raw);if(!q)return;
+  const q=comp(raw);if(!q)return say(BLANK_REPLY);
   // poem
   if(POEM_CODES.some(c=>comp(c)===q)){
     if(TODAY<POEM_UNLOCK_DATE||isPH(POEM_TEXT))return say(TODAY<POEM_UNLOCK_DATE?POEM_EARLY_REPLY:LOCKED_REPLY);
@@ -278,11 +307,12 @@ function handle(raw){
   // secrets
   const s=INDEX.get(q);
   if(s){
-    if(isPH(s.reply))return say(LOCKED_REPLY);
-    if(!S.secrets[s.id])S.secrets[s.id]={t:Date.now(),w:raw};
+    const rep=s.replies?s.replies[Math.floor(Math.random()*s.replies.length)]:s.reply;
+    if(isPH(rep))return say(LOCKED_REPLY);
+    if(!S.secrets[s.id])S.secrets[s.id]={t:Date.now(),w:raw,r:rep};
     S.streak=0;save();track();collection();
     const b=s.link?linkBtn(s.link,s.linkLabel):null;
-    say(s.reply,true,b);
+    say(rep,true,b);
     if(s.link)setTimeout(()=>openLink(s.link),1800);
     return;
   }
