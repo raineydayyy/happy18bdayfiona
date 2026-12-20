@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>for Fiona</title>
+<style>
+:root{--bg1:#14052e;--bg2:#4a1a96;--card:rgba(190,140,255,.15);--tx:#f7efff;--mute:#d3bdf7;--acc:#a56bff;--acc2:#d4a8ff;--neon:#39ff88;--ok:#39ff88;--lav:#d9b3ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font:16px/1.5 Georgia,"Times New Roman",serif;background:radial-gradient(circle at 15% 8%,rgba(255,154,213,.16),transparent 40%),radial-gradient(circle at 90% 30%,rgba(217,179,255,.32),transparent 45%),radial-gradient(circle at 30% 95%,rgba(160,90,255,.35),transparent 50%),linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;overflow-x:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:16px;position:relative;z-index:1}
+h1{font-size:1.7rem;margin:.2rem 0 .9rem;text-align:center;letter-spacing:.06em;color:#fff;text-shadow:0 0 8px var(--lav),0 0 20px #b36bff}
+h1::before,h1::after{content:"♥";color:#ffb3e6;margin:0 .5em;text-shadow:0 0 10px #ff8fd0;animation:tw 3.5s ease-in-out infinite}
+.track{background:var(--card);border:1px solid rgba(217,179,255,.35);box-shadow:0 0 22px rgba(179,107,255,.35),inset 0 0 18px rgba(255,255,255,.04);backdrop-filter:blur(6px);border-radius:20px;padding:12px 14px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute);margin:6px 0 4px}
+.segs{display:flex;gap:5px}
+.seg{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.12);transition:.6s}
+.seg.on{background:linear-gradient(90deg,#9b5cff,#d9b3ff);box-shadow:0 0 10px #b36bff}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#8a4dff,#c58bff,var(--neon));box-shadow:0 0 10px #b36bff;transition:width .8s}
+form{display:flex;gap:8px;margin:14px 0}
+input{flex:1;min-width:0;padding:14px;border-radius:16px;border:1px solid rgba(217,179,255,.5);background:rgba(20,5,46,.55);color:var(--tx);font:inherit;font-size:16px;box-shadow:0 0 14px rgba(179,107,255,.3)}
+input:focus{outline:0;border-color:var(--neon);box-shadow:0 0 12px rgba(57,255,136,.55)}
+button,.btn{padding:12px 16px;border:0;border-radius:16px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font:inherit;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 0 14px rgba(165,107,255,.6)}
+.reply{background:var(--card);border:1px solid rgba(217,179,255,.35);box-shadow:0 0 18px rgba(179,107,255,.35);border-radius:18px;padding:14px;margin:10px 0;animation:pop .4s}
+.reply.good{border:1px solid var(--ok);box-shadow:0 0 16px rgba(179,107,255,.5)}
+.reply a.btn{margin-top:10px}
+.letter{white-space:pre-wrap}
+.gift{background:var(--card);border:1px solid rgba(217,179,255,.35);box-shadow:0 0 18px rgba(179,107,255,.3);border-radius:20px;padding:14px;margin:12px 0}
+.gift h3,.sec b{color:var(--lav);text-shadow:0 0 8px rgba(179,107,255,.7);margin:0 0 6px}
+.gift img{width:100%;border-radius:12px;margin:8px 0}
+.sec{background:var(--card);border:1px solid rgba(217,179,255,.3);border-radius:16px;padding:10px 14px;margin:8px 0}
+.sec small{color:var(--mute)}
+nav{display:flex;gap:8px;margin-bottom:12px}
+nav button{flex:1;background:var(--card);color:var(--tx);font-weight:normal;border:1px solid rgba(217,179,255,.35);box-shadow:none}
+nav button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-weight:bold;box-shadow:0 0 14px rgba(165,107,255,.6)}
+.hide{display:none}
+.empty{color:var(--mute);text-align:center;margin:20px 0}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.7;transform:scale(1.1)}}
+.star{position:fixed;pointer-events:none;z-index:0;color:#fff;text-shadow:0 0 6px #fff,0 0 14px #b36bff;animation:tw 3s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="title"></h1>
+<div class="track">
+  <div class="row"><span id="gTxt"></span></div><div class="segs" id="segs"></div>
+  <div class="row" style="margin-top:12px"><span id="sTxt"></span></div><div class="bar"><div class="fill" id="sFill"></div></div>
+</div>
+<nav><button id="tHome" class="on">home</button><button id="tColl">my collection</button></nav>
+<section id="home">
+  <form id="f" autocomplete="off"><input id="q" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="code box"><button type="submit">go</button></form>
+  <div id="out"></div>
+</section>
+<section id="coll" class="hide"></section>
+</div>
+
+<script>
+/* =====================================================================
+   CONTENT SECTION: EDIT EVERYTHING HERE. DO NOT TOUCH THE LOGIC BELOW.
+   Anything containing [[ ]] is a placeholder.
+   - Secrets with [[ ]] replies act "locked" (default locked reply, not counted).
+   - Keep every "id" and the SAVE_KEY unchanged so her progress never resets.
+   ===================================================================== */
+const SAVE_KEY = "fiona_site_v1";          // NEVER CHANGE
+const TITLE = "for Fiona";
+const INPUT_PLACEHOLDER = "";
+const LOCKED_REPLY = "shhh can't see rn";
+const GIBBERISH_REPLY = "is that a word?";
+const POEM_EARLY_REPLY = "not ready yet, come back on Valentine's";
+
+// Unknown / wrong word replies (random pick)
+const WRONG_REPLIES = [
+  "huh?","i don't know that word","dang, i forgot to add this one",
+  "let's pretend you got it, and this message is funny asf","nahhhh",
+  "i love you <3 (but that did not do anything)","that was so close! or not, idk",
+  "try something else, you got this"
+];
+const SMASH_REPLIES = ["are you smashing the keyboard now?","okay maybe ask me for a hint"]; // after SMASH_AFTER wrong tries in a row
+const SMASH_AFTER = 6;
+const ALMOST_REPLY = "woah that almost worked!";
+
+// Top-secret (hidden poem). Never described as a poem to her.
+const POEM_UNLOCK_DATE = "2027-02-14";
+const POEM_CODES = ["devotion"];            // [[ADD SECOND WORD / HARDER CODE IF YOU WANT ]]
+const POEM_TITLE = "for you";
+const POEM_TEXT = "[[POEM TEXT]]";
+
+// Main gifts. date = day she finds the gift. Code unlocks the day BEFORE that date.
+// Answers stay in English. Punctuation/case/spaces are ignored automatically.
+const GIFTS = [
+ {day:1,date:"2026-12-22",codes:["playlist"],
+  line:"can't flirt but i made you a playlist",
+  link:"https://open.spotify.com/playlist/0IveyEOMtn0afqzoomYFI2",linkLabel:"open the playlist",
+  photo:"https://file.garden/akBekViz61VtnzWW/Screenshot_20261221_023944_Pinterest.jpg",
+  letter:"I've been listening to these songs for years, and I think it's finally time to share them with the person I had in mind the whole time."},
+ {day:2,date:"2026-12-23",codes:["cat paw","cats paw"],photo:"[[DAY 2 PHOTO]]",
+  letter:"Just a silly little gift to help you hold onto being a kid for just a little while longer teehee"},
+ {day:3,date:"2026-12-24",codes:["hello kitty"],photo:"[[DAY 3 PHOTO]]",letter:"[[DAY 3 LETTER]]"},
+ {day:4,date:"2026-12-25",codes:["race car"],photo:"[[DAY 4 PHOTO]]",letter:"[[DAY 4 LETTER]]"},
+ {day:5,date:"2026-12-26",codes:["youre a cutie","you are a cutie","ur a cutie","u r a cutie"],photo:"[[DAY 5 PHOTO]]",letter:"[[DAY 5 LETTER]]"},
+ {day:6,date:"2026-12-27",codes:["firestorm","fire storm"],photo:"[[DAY 6 PHOTO]]",letter:"[[DAY 6 LETTER]]"},
+ {day:7,date:"2026-12-28",codes:["happiest birthday to you fiona"],photo:"[[DAY 7 PHOTO]]",letter:"[[DAY 7 LETTER (BIRTHDAY)]]"}
+];
+
+// Song notes: put your note for song N here (number -> text). Empty = locked reply.
+const SONG_NOTES = {
+ // 1:"...", 2:"...",
+};
+// [number, "Title - Artist (display)", [extra keywords]]. "song N" and "first song" etc. are added automatically.
+const SONGS = [
+ [1,"Erica Western Teleport - Emperor X",["erica western teleport","erica western transport","western teleport","western transport","erica western","emperor x"]],
+ [2,"sunshine~ - Corbon Amodio",["sunshine","corbon amodio"]],
+ [3,"I'll Call You Mine - girl in red",["ill call you mine","call you mine"]],
+ [4,"Black Sheep - Metric, Brie Larson",["black sheep","metric","brie larson"]],
+ [5,"watch you sleep. - girl in red",["watch you sleep"]],
+ [6,"Nobody - The Crane Wives",["nobody","crane wives","the crane wives"]],
+ [7,"Yours to Keep - Paola / Teddybears",["yours to keep","paola","teddybears","teddy bears"]],
+ [8,"putting a spin on hey there delilah - Egg",["putting a spin on hey there delilah","putting a spin","hey there delilah","egg"]],
+ [9,"we fell in love in october - girl in red",["we fell in love in october","fell in love in october"]],
+ [10,"Stress Relief - late night drive home",["stress relief","late night drive home"]],
+ [11,"Cloud 9 - Beach Bunny",["cloud 9","cloud nine","beach bunny"]],
+ [12,"Sappho - Frankie Cosmos",["sappho","frankie cosmos"]],
+ [13,"To Love a Boy - Maya Hawke",["to love a boy","maya hawke"]],
+ [14,"fall in love with a girl - Cavetown",["fall in love with a girl","cavetown","beabadoobee"]],
+ [15,"Apocalypse - Cigarettes After Sex",["apocalypse","cigarettes after sex"]],
+ [16,"Spiracle - Flower Face",["spiracle"]],
+ [17,"Sad Lesbians - Black Polish",["sad lesbians","black polish"]],
+ [18,"if we lived on the moon - vivi rincon",["if we lived on the moon","vivi rincon"]],
+ [19,"Jupiter - Flower Face",["jupiter"]],
+ [20,"cold weather - glass beach",["cold weather","glass beach"]],
+ [21,"Elise - The Greeting Committee",["elise","greeting committee","the greeting committee"]],
+ [22,"Sailor Song - Gigi Perez",["sailor song","gigi perez"]],
+ [23,"Hotel Room - Ax and the Hatchetmen",["hotel room","ax and the hatchetmen"]],
+ [24,"Chicago - Michael Jackson",["chicago","michael jackson"]],
+ [25,"Моя дорогая",["моя дорогая","moya dorogaya","moja dorogaja","moia dorogaia","moya dorogaia"]],
+ [26,"Любовь на перше - Веня Д'ркин",["любовь на перше","lyubov na pershe","lubov na pershe","ljubov na perse","lyubov na perche","веня дркин","venya drkin","venia drkin","venya d'rkin"]],
+ [27,"We'll Never Have Sex - Leith Ross",["well never have sex","never have sex","leith ross"]],
+ [28,"Futile Devices (Doveman Remix) - Sufjan Stevens",["futile devices","doveman remix","sufjan stevens","sufjan"]],
+ [29,"Michelle - Sir Chloe",["michelle","sir chloe"]]
+];
+
+// Other secrets: {id (never change), keys:[...], reply:"...", link:"..." (optional), linkLabel:"..." (optional)}
+const SECRETS = [
+ {id:"n_rayray",keys:["ray ray","rayray"],reply:"yes, fifi?"},
+ {id:"n_pupsik",keys:["пупсик","пупси","pupsik","pupsi","poopsik"],reply:"ты мой пупсик <3"},
+ {id:"n_baby",keys:["baby","babe","babygirl"],reply:"yes, darling?"},
+ {id:"n_wife",keys:["wife","wifey"],reply:"I'm calling dibs on proposing first."},
+ {id:"n_darling",keys:["darling"],reply:"now, that one makes me feel things"},
+ {id:"n_endear",keys:["dear","honey","sweetheart","sweatheart","sweetie","sweetpea","love","my love","hun","angel","sugar","sunshine girl"],reply:"oh just kiss me already"},
+ {id:"n_gay",keys:["gay"],reply:"ew"},
+ {id:"n_lesbian",keys:["lesbian"],reply:"me"},
+ {id:"n_bi",keys:["bi","bisexual"],reply:"you!"},
+ {id:"n_homo",keys:["homosexual","homosexuals"],reply:"aw нумы"},
+ {id:"n_imgay",keys:["im gay","i am gay"],reply:"no i am"},
+ {id:"n_yourgay",keys:["youre gay","you are gay","ur gay"],reply:"no you are"},
+ {id:"n_raine",keys:["raine"],reply:"yes, my love?"},
+ {id:"n_princess",keys:["princess","принцесса"],reply:"нуты"},
+ {id:"n_fiona",keys:["fiona"],reply:"the love of my life"},
+ {id:"n_gf",keys:["girlfriend"],reply:"teeheehee"},
+ {id:"j_f1",keys:["f1","formula1","formula 1"],reply:"tutututu max verstapennnn"}
+ // Link keyword example:
+ // {id:"l_rick",keys:["rickroll"],reply:"you got me",link:"https://www.youtube.com/watch?v=dQw4w9WgXcQ",linkLabel:"rickroll"}
+];
+/* ============================ END CONTENT ============================ */
+
+/* ============================== LOGIC =============================== */
+const $=id=>document.getElementById(id);
+const norm=s=>String(s).toLowerCase().replace(/ё/g,"е").normalize("NFKC").replace(/[^\p{L}\p{N}\s]/gu,"").replace(/\s+/g," ").trim();
+const comp=s=>norm(s).replace(/ /g,"");
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dayBefore=s=>{const[y,m,d]=s.split("-").map(Number);return ymd(new Date(y,m-1,d-1));};
+const TODAY=new URLSearchParams(location.search).get("date")||ymd(new Date()); // ?date=2026-12-25 for your own testing
+const isPH=s=>!s||/\[\[/.test(s);
+const lev=(a,b)=>{const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length];};
+
+// build secrets list (songs + others)
+const ORD=["first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"];
+const ALL=SECRETS.map(s=>({...s,kind:"s"}));
+SONGS.forEach(([n,label,keys])=>{
+  const k=[...keys,"song "+n,"song number "+n,"track "+n];
+  if(n<=10)k.push(ORD[n-1]+" song");
+  ALL.push({id:"song"+n,keys:k,reply:SONG_NOTES[n]||("[[SONG "+n+" NOTE]]"),label,kind:"song"});
+});
+const INDEX=new Map();
+ALL.forEach(s=>s.keys.forEach(k=>{const c=comp(k);if(c&&!INDEX.has(c))INDEX.set(c,s);}));
+
+// save
+let S={v:1,gifts:{},secrets:{},poem:null,streak:0};
+try{const r=JSON.parse(localStorage.getItem(SAVE_KEY));if(r&&typeof r==="object")S=Object.assign(S,r);}catch(e){}
+S.gifts=S.gifts||{};S.secrets=S.secrets||{};
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}};
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function linkBtn(url,label){const a=el("a","btn",label||"open link");a.href=url;a.target="_blank";a.rel="noopener";return a;}
+function openLink(url){try{window.open(url,"_blank","noopener");}catch(e){}}
+function letterCard(g){
+  const c=el("div","gift");c.appendChild(el("h3",null,"day "+g.day));
+  if(g.photo&&!isPH(g.photo)){const i=el("img");i.src=g.photo;i.alt="";c.appendChild(i);}
+  c.appendChild(el("div","letter",g.letter));
+  if(g.link)c.appendChild(linkBtn(g.link,g.linkLabel));
+  return c;
+}
+function say(txt,good,extra){
+  const r=el("div","reply"+(good?" good":""));r.appendChild(el("div",null,txt));
+  if(extra)r.appendChild(extra);
+  const o=$("out");o.textContent="";o.appendChild(r);return r;
+}
+
+function track(){
+  $("segs").textContent="";
+  let n=0;GIFTS.forEach(g=>{const on=!!S.gifts[g.day];if(on)n++;$("segs").appendChild(el("div","seg"+(on?" on":"")));});
+  $("gTxt").textContent="gifts unlocked: "+n+"/"+GIFTS.length;
+  const total=ALL.length,f=Object.keys(S.secrets).filter(id=>ALL.some(a=>a.id===id)).length;
+  $("sTxt").textContent="secrets found: "+f+" of "+total;
+  $("sFill").style.width=(total?Math.min(100,f/total*100):0)+"%";
+}
+
+function collection(){
+  const c=$("coll");c.textContent="";
+  const gs=GIFTS.filter(g=>S.gifts[g.day]);
+  if(gs.length){gs.forEach(g=>c.appendChild(letterCard(g)));}else c.appendChild(el("div","empty","nothing here yet"));
+  const found=ALL.filter(a=>S.secrets[a.id]);
+  if(found.length){
+    const h=el("h3",null,"secrets");h.style.color="var(--acc2)";c.appendChild(h);
+    found.forEach(a=>{
+      const d=el("div","sec");d.appendChild(el("b",null,a.label||S.secrets[a.id].w||a.keys[0]));
+      d.appendChild(el("div",null,a.reply));
+      if(a.link)d.appendChild(linkBtn(a.link,a.linkLabel));
+      c.appendChild(d);
+    });
+  }
+  if(S.poem){const d=el("div","gift");d.appendChild(el("h3",null,POEM_TITLE));d.appendChild(el("div","letter",POEM_TEXT));c.appendChild(d);}
+}
+
+function wrong(raw){
+  const t=norm(raw),q=comp(raw);
+  // gibberish
+  if(!/[aeiouyаеиоуыэюя]/.test(t)||/(.)\1{3,}/u.test(t)||/[bcdfghjklmnpqrstvwxz]{6,}/.test(t)||/[бвгджзйклмнпрстфхцчшщ]{6,}/.test(t))return say(GIBBERISH_REPLY);
+  // almost
+  const words=t.split(" ").filter(w=>w.length>=3);
+  for(const g of GIFTS){
+    if(TODAY<dayBefore(g.date))continue;
+    for(const code of g.codes){
+      const cc=comp(code);
+      if(cc!==q&&((cc.length>=5&&lev(q,cc)<=2)||norm(code).split(" ").some(w=>w.length>=3&&words.includes(w))))return say(ALMOST_REPLY);
+    }
+  }
+  S.streak=(S.streak||0)+1;save();
+  const pool=S.streak>=SMASH_AFTER?SMASH_REPLIES:WRONG_REPLIES;
+  let r;do{r=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&r===wrong.last);
+  wrong.last=r;return say(r);
+}
+
+function handle(raw){
+  const q=comp(raw);if(!q)return;
+  // poem
+  if(POEM_CODES.some(c=>comp(c)===q)){
+    if(TODAY<POEM_UNLOCK_DATE||isPH(POEM_TEXT))return say(TODAY<POEM_UNLOCK_DATE?POEM_EARLY_REPLY:LOCKED_REPLY);
+    if(!S.poem)S.poem={t:Date.now()};save();S.streak=0;
+    const d=el("div","letter",POEM_TEXT);return say(POEM_TITLE,true,d);
+  }
+  // main gifts
+  const g=GIFTS.find(g=>g.codes.some(c=>comp(c)===q));
+  if(g){
+    if(TODAY<dayBefore(g.date))return say(LOCKED_REPLY);
+    if(!S.gifts[g.day])S.gifts[g.day]={t:Date.now(),w:raw};
+    S.streak=0;save();track();collection();
+    const extra=document.createDocumentFragment();
+    if(g.link)extra.appendChild(linkBtn(g.link,g.linkLabel));
+    extra.appendChild(letterCard(g));
+    const r=say(g.line||("gift "+g.day+" unlocked"),true,null);
+    r.appendChild(extra);
+    if(g.link)setTimeout(()=>openLink(g.link),1800);
+    return;
+  }
+  // secrets
+  const s=INDEX.get(q);
+  if(s){
+    if(isPH(s.reply))return say(LOCKED_REPLY);
+    if(!S.secrets[s.id])S.secrets[s.id]={t:Date.now(),w:raw};
+    S.streak=0;save();track();collection();
+    const b=s.link?linkBtn(s.link,s.linkLabel):null;
+    say(s.reply,true,b);
+    if(s.link)setTimeout(()=>openLink(s.link),1800);
+    return;
+  }
+  wrong(raw);
+}
+
+function tab(w){
+  $("home").classList.toggle("hide",w!=="home");$("coll").classList.toggle("hide",w!=="coll");
+  $("tHome").classList.toggle("on",w==="home");$("tColl").classList.toggle("on",w==="coll");
+}
+$("title").textContent=TITLE;$("q").placeholder=INPUT_PLACEHOLDER;
+/* sparkle background */
+const STARS=["♥","✦","♡","♥","✧"];
+for(let i=0;i<14;i++){const s=el("span","star",STARS[i%5]);s.style.left=(Math.random()*96)+"vw";s.style.top=(Math.random()*96)+"vh";s.style.fontSize=(8+Math.random()*10)+"px";s.style.animationDelay=(Math.random()*3)+"s";s.style.animationDuration=(4+Math.random()*4)+"s";if([0,2,3].includes(i%5)){s.style.color="#ffb3e6";s.style.textShadow="0 0 8px #ff8fd0";}document.body.appendChild(s);}
+$("tHome").onclick=()=>tab("home");$("tColl").onclick=()=>{collection();tab("coll");};
+$("f").onsubmit=e=>{e.preventDefault();const v=$("q").value;$("q").value="";handle(v);};
+track();collection();
+</script>
+</body>
+</html>
