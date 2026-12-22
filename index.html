@@ -26,11 +26,11 @@ button,.btn{padding:12px 16px;border:0;border-radius:16px;background:linear-grad
 .reply.good{border:1px solid var(--ok);box-shadow:0 0 16px rgba(179,107,255,.5)}
 .reply a.btn{margin-top:10px}
 .letter{white-space:pre-wrap}
+.mini{height:1.8em;width:1.8em;object-fit:cover;border-radius:6px;vertical-align:middle;margin-left:8px}
 .gift{background:var(--card);border:1px solid rgba(217,179,255,.35);box-shadow:0 0 18px rgba(179,107,255,.3);border-radius:20px;padding:14px;margin:12px 0}
 .gift h3,.sec b{color:var(--lav);text-shadow:0 0 8px rgba(179,107,255,.7);margin:0 0 6px}
 .gift img{width:100%;border-radius:12px;margin:8px 0}
 .sec{background:var(--card);border:1px solid rgba(217,179,255,.3);border-radius:16px;padding:10px 14px;margin:8px 0}
-.sec small{color:var(--mute)}
 nav{display:flex;gap:8px;margin-bottom:12px}
 nav button{flex:1;background:var(--card);color:var(--tx);font-weight:normal;border:1px solid rgba(217,179,255,.35);box-shadow:none}
 nav button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-weight:bold;box-shadow:0 0 14px rgba(165,107,255,.6)}
@@ -78,18 +78,17 @@ const WRONG_REPLIES = [
   "i love you <3 (but that did not do anything)","that was so close! or not, idk",
   "try something else, you got this"
 ];
-const SMASH_REPLIES = ["are you smashing the keyboard now?","okay maybe ask me for a hint"]; // after SMASH_AFTER wrong tries in a row
+const SMASH_REPLIES = ["keyboard smash! jsdhfhsadjfhlskd","that will be in the next website update (i don't see what you write in)"];
 const SMASH_AFTER = 6;
 const ALMOST_REPLY = "woah that almost worked!";
 
-// Top-secret (hidden poem). Never described as a poem to her.
+// Top-secret (hidden). Never described to her.
 const POEM_UNLOCK_DATE = "2027-02-14";
-const POEM_CODES = ["devotion"];            // [[ADD SECOND WORD / HARDER CODE IF YOU WANT ]]
+const POEM_CODES = ["devotion"];
 const POEM_TITLE = "for you";
 const POEM_TEXT = "[[POEM TEXT]]";
 
 // Main gifts. date = day she finds the gift. Code unlocks the day BEFORE that date.
-// Answers stay in English. Punctuation/case/spaces are ignored automatically.
 const GIFTS = [
  {day:1,date:"2026-12-22",codes:["playlist"],
   line:"can't flirt but i made you a playlist",
@@ -105,11 +104,10 @@ const GIFTS = [
  {day:7,date:"2026-12-28",codes:["happiest birthday to you fiona"],photo:"[[DAY 7 PHOTO]]",letter:"[[DAY 7 LETTER (BIRTHDAY)]]"}
 ];
 
-// Song notes: put your note for song N here (number -> text). Empty = locked reply.
+// Song notes: number -> text. Empty = locked reply.
 const SONG_NOTES = {
  // 1:"...", 2:"...",
 };
-// [number, "Title - Artist (display)", [extra keywords]]. "song N" and "first song" etc. are added automatically.
 const SONGS = [
  [1,"Erica Western Teleport - Emperor X",["erica western teleport","erica western transport","western teleport","western transport","erica western","emperor x"]],
  [2,"sunshine~ - Corbon Amodio",["sunshine","corbon amodio"]],
@@ -142,69 +140,128 @@ const SONGS = [
  [29,"Michelle - Sir Chloe",["michelle","sir chloe"]]
 ];
 
-// Other secrets: {id (never change), keys:[...], reply:"...", link:"..." (optional), linkLabel:"..." (optional)}
+// helper: S_(id, "word/word/word", "reply" or ["random","replies"], extras)
+const S_=(id,keys,reply,extra)=>Object.assign({id,keys:keys.split("/")},Array.isArray(reply)?{replies:reply}:{reply},extra);
+const KISS_IMG="https://i.pinimg.com/736x/98/73/7f/98737fb6dfb1702200563f9f5b2cd03f.jpg";
 const SECRETS = [
- {id:"n_rayray",keys:["ray ray","rayray"],reply:"yes, fifi?"},
- {id:"n_pupsik",keys:["пупсик","пупси","pupsik","pupsi","poopsik"],reply:"ты мой пупсик <3"},
- {id:"n_baby",keys:["baby","babe","babygirl"],reply:"yes, darling?"},
- {id:"n_wife",keys:["wife","wifey"],reply:"I'm calling dibs on proposing first."},
- {id:"n_darling",keys:["darling"],reply:"now, that one makes me feel things"},
- {id:"n_endear",keys:["dear","honey","sweetheart","sweatheart","sweetie","sweetpea","love","my love","hun","angel","sugar","sunshine girl"],reply:"oh just kiss me already"},
- {id:"n_gay",keys:["gay"],reply:"ew"},
- {id:"n_lesbian",keys:["lesbian"],reply:"me"},
- {id:"n_bi",keys:["bi","bisexual"],reply:"you!"},
- {id:"n_homo",keys:["homosexual","homosexuals"],reply:"aw нумы"},
- {id:"n_imgay",keys:["im gay","i am gay"],reply:"no i am"},
- {id:"n_yourgay",keys:["youre gay","you are gay","ur gay"],reply:"no you are"},
- {id:"n_raine",keys:["raine","rainy","you"],reply:"yes, my love?"},
- {id:"n_princess",keys:["princess","принцесса"],reply:"нуты"},
- {id:"n_fiona",keys:["fiona","me","i","fiona and me","me and fiona"],reply:"the love of my life"},
- {id:"n_gf",keys:["girlfriend"],reply:"teeheehee"},
- {id:"j_f1",keys:["f1","formula1","formula 1"],reply:"tutututu max verstapennnn"},
+ // nicknames
+ S_("n_rayray","ray ray/rayray","yes, fifi?"),
+ S_("n_pupsik","пупсик/пупси/pupsik/pupsi/poopsik","ты мой пупсик <3"),
+ S_("n_baby","baby/babe/babygirl","yes, darling?"),
+ S_("n_wife","wife/wifey","I'm calling dibs on proposing first."),
+ S_("n_darling","darling","now, that one makes me feel things"),
+ S_("n_endear","dear/honey/sweetheart/sweatheart/sweetie/sweetpea/love/my love/hun/angel/sugar/sunshine girl","oh just kiss me already"),
+ S_("n_gay","gay","ew"),
+ S_("n_lesbian","lesbian","me"),
+ S_("n_bi","bi/bisexual","you!"),
+ S_("n_homo","homosexual/homosexuals","aw нумы"),
+ S_("n_imgay","im gay/i am gay","no i am"),
+ S_("n_yourgay","youre gay/you are gay/ur gay","no you are"),
+ S_("n_raine","raine/rainy/you","yes, my love?"),
+ S_("n_princess","princess/принцесса","нуты"),
+ S_("n_fiona","fiona/me/i/fiona and me/me and fiona","the love of my life"),
+ S_("n_gf","girlfriend","teeheehee"),
  // greetings
- {id:"g_hello",keys:["hello","hi","hey","hii","hiii","hiiii","hai","haii","hewwo","hey there","hello there"],replies:["HIIII YOU'RE HERE","HIII I MISSED YOU","HAIII"]},
- {id:"g_please",keys:["please","pls","plz"],reply:"so polite! this makes me gay"},
- {id:"g_thanks",keys:["thank you","thanks","thx","ty"],reply:"anything for you baby gril"},
- {id:"g_bye",keys:["goodbye","bye","bye bye","see you","see ya","cya"],replies:["aw leaving so soon :c","i will see you soon!! you did great today <33","bye bye cutie 💓"]},
+ S_("g_hello","hello/hi/hey/hii/hiii/hiiii/hai/haii/hewwo/hey there/hello there",["HIIII YOU'RE HERE","HIII I MISSED YOU","HAIII"]),
+ S_("g_please","please/pls/plz","so polite! what do you want ne to do?"),
+ S_("g_thanks","thank you/thanks/thx/ty",["anything for you baby gril","bitte schön"]),
+ S_("g_bye","goodbye/bye/bye bye/see you/see ya/cya",["aw leaving so soon :c","i will see you soon!! you did great today <33","bye bye cutie 💓"]),
+ S_("g_morning","good morning/gm/morning","good morninggg!!!"),
+ S_("g_night","good night/goodnight/gn/sleep well/sleepy","good nighty <3 sleep well"),
+ S_("g_hru","how are you/hru/how u doing/how you doing/whats up/wassup","I'm doing great! hru?"),
+ S_("g_good","good/great/alright","wonderful :D"),
+ S_("g_bored","bored/im bored/entertain me","why did the charles cross the road?"),
+ S_("g_why","why","to sit alone on a grassy rock! (was that peak humor)"),
+ // us
+ S_("u_love","i love you/ily/love u/love ya/luv u",["I LOVE YOU MOREEEE","STAWPPPP"]),
+ S_("u_miss","i miss you/miss u/miss ya/miss you","I MISS YOU TOO</3 who's gonna update me on the f1 news :c"),
+ S_("u_cute","cute/adorable/pretty/handsome/hot/gorgeous/fine/sexy/beautiful/cutie","you"),
+ S_("u_hug","hug/cuddle","i would kill for it rn"),
+ S_("u_kiss","kiss/muah","",{img:KISS_IMG}),
+ S_("u_song","our song","your lips my lipss"),
+ S_("u_lips","your lips my lips","apocalipseee"),
+ S_("u_mad","mad/angry/annoyed","grrrr"),
+ S_("u_sorry","sorry","извини сорри прости"),
+ // motorsport
+ S_("j_f1","f1/formula1/formula 1/formula one/racing/race","tutututu max verstapennnn"),
+ S_("f_lewis","lewis/lewis hamilton/hamilton/lh44","[[LEWIS REPLY]]"),
+ S_("f_lando","landoscar/lando/lando norris/norris/ln4","[[LANDO REPLY]]"),
+ S_("f_oscar","oscar/oscar piastri/piastri","",{link:"https://vt.tiktok.com/ZSGv3QUBW/",linkLabel:"oscar"}),
+ S_("f_carlos","carlos/carlos sainz/sainz","",{link:"https://youtube.com/shorts/Bz5vB8VwQNg?si=pDX1dpXhwX_6KCQl",linkLabel:"carlos"}),
+ S_("f_alonso","fernando/fernando alonso/alonso","ooo fernando alonsooooo"),
+ S_("f_george","george/george russell/russell","the first race i watched live all the way through and he wonnn, crazy to think you were right there"),
+ S_("f_kimi","kimi/kimi antonelli/antonelli/kimi raikkonen/raikkonen","TEEHEEHEE KIMIIIIIIII"),
+ S_("f_teams","ferrari/red bull/mclaren/mercedes","ВРУМ ВРУМ"),
+ S_("f_box","box box/pit stop","just because he had a slow stop?"),
+ S_("f_champ","champion","",{link:"https://vt.tiktok.com/ZSGvKe4wT/",linkLabel:"champion"}),
+ S_("f_max","max/max verstappen/verstappen","you're simply lovely"),
+ S_("f_charles","charles/charles leclerc/leclerc","nothing, just an inchident"),
+ S_("f_danny","daniel/daniel ricciardo/ricciardo","honey badger or whatever idk"),
+ // pop culture
+ S_("p_beast","mr beast/mrbeast/jimmy/feastables","",{link:"https://file.garden/akBekViz61VtnzWW/20261220_182304.mp4",linkLabel:"watch"}),
+ S_("p_tubers","pewdiepie/markiplier/dream/ishowspeed/speed/kai cenat","gamegrumps are better"),
+ S_("p_social","tiktok/instagram/insta/ig/yt/reels/fyp","you are THE artist on there"),
+ S_("p_youtube","youtube","gurrr"),
+ S_("p_minecraft","minecraft","[[MINECRAFT REPLY]]"),
+ S_("p_games","roblox/fortnite/sims/valorant","[[GAMES REPLY]]"),
+ S_("p_cookie","cookierun/cookie run","SHADOW MIHLK COOKIII HEHEHE"),
+ S_("p_brain","skibidi/rizz/sigma/tuntuntun sahur","come on babe"),
+ // moods
+ S_("o_happy","happy/yay/excited/awesome","YIPPIE"),
+ S_("o_sad","sad/crying/cry/upset/depressed/lonely/bad day","aw nooo :C"),
+ S_("o_tired","tired/exhausted/nap/bed","[[TIRED REPLY]]"),
+ S_("o_stress","stressed/anxious/overwhelmed/exam/school/work/study","grrr not like"),
+ S_("o_sick","sick/headache/stomach ache/hurt/cramps","джан мой пупсикккк :СС"),
+ // random
+ S_("r_who","who are you/what is this/commands/menu/can i have your number","1 800 he's so handsome he's my hero (ew bibinos why did i write this)"),
+ S_("r_maybe","maybe/idk/i dont know/whatever","sure mannnn"),
+ S_("r_moon","my moon/moon","my moon my ma'am"),
+ S_("r_what","what/huh/?","ы"),
+ S_("r_joke","funny/joke/tell me a joke","knock knock"),
+ S_("r_knock","who is there/whos there","yo mama"),
+ S_("r_animal","cat/dog/frog/duck/penguin/bunny/animal/deer","would yo love me if i was a furry"),
+ S_("r_money","money/rich/broke/shopping","cha ching"),
+ S_("r_weather","weather/rain/sun/cold","[[WEATHER REPLY]]"),
+ S_("r_arvid","arvid","HE WAS TWO METERS AWAY DUDE"),
+ S_("r_xmas","christmas/ho ho ho/santa","hoe hoe hoe"),
+ S_("r_deer","reindeer/raindeer/rainedeer","me hehehehe"),
  // meta
- {id:"m_secret",keys:["secret","secrets"],reply:"[[REPLY FOR SECRET]]"},
- {id:"m_password",keys:["password","password123"],reply:"[[REPLY FOR PASSWORD]]"},
- {id:"m_help",keys:["help","hint","clue"],reply:"[[REPLY FOR HELP / HINT / CLUE]]"},
- {id:"m_test",keys:["test","testing"],reply:"[[REPLY FOR TEST]]"},
- {id:"m_yes",keys:["yes","yeah","yep","ye","yup","uh huh"],replies:["yeah","yep","ye","yup","uh huh"]},
- {id:"m_no",keys:["no","nope","nah"],reply:"why not? :C"},
+ S_("m_secret","secret/secrets/password/password123","it's 12345"),
+ S_("m_12345","12345","haha got you!"),
+ S_("m_help","help/hint/clue","nuh uh"),
+ S_("m_test","test/testing","[[REPLY FOR TEST]]"),
+ S_("m_yes","yes/yeah/yep/ye/yup/uh huh",["yeah","yep","ye","yup","uh huh"]),
+ S_("m_no","no/nope/nah","why not? :C"),
  // mystery
- {id:"t_code",keys:["code","cipher","key"],reply:"хаха, хитро!"},
- {id:"t_life",keys:["life"],reply:"is it weird that i dont see it without you?"},
- {id:"t_time",keys:["future","past"],reply:"present"},
- {id:"t_god",keys:["god","devil","heaven","hell"],reply:"my only real devotion is you."},
+ S_("t_code","code/cipher/key","хаха, хитро!"),
+ S_("t_life","life","is it weird that i dont see it without you?"),
+ S_("t_time","future/past","present"),
+ S_("t_god","god/devil/heaven/hell","my only real devotion is you."),
  // memes
- {id:"i_87",keys:["87"],reply:"EIGHT SEVEEEEN!!!"},
- {id:"i_69",keys:["69","31","52","sixty nine"],reply:"um.. 67?"},
- {id:"i_67",keys:["67","six seven","sixty seven"],reply:"come on babe"},
- {id:"i_yaoi",keys:["yaoi","yuri"],reply:"need dat"},
- {id:"i_mlm",keys:["mlm"],reply:"landoscar"},
- {id:"i_wlw",keys:["wlw"],reply:"omg is this a play about us"},
+ S_("i_87","87","EIGHT SEVEEEEN!!!"),
+ S_("i_69","69/31/52/sixty nine","um.. 67?"),
+ S_("i_67","67/six seven/sixty seven","come on babe"),
+ S_("i_yaoi","yaoi/yuri","need dat"),
+ S_("i_mlm","mlm","landoscar"),
+ S_("i_wlw","wlw","omg is this a play about us"),
  // catch-alls
- {id:"f_cunt",keys:["cunt"],reply:"that's what you serve"},
- {id:"f_sex",keys:["sex","porn","horny","nudes","naked","sexy","nsfw","kinky","hentai","boobs"],reply:"easy there, we're still counting down to your birthday keep this pg"},
- {id:"f_swear",keys:["fuck","fucking","shit","bitch","damn","dammit","ass","asshole","bastard","crap","dick","piss","bullshit"],replies:["excuse you","and you kiss me with that mouth huh"]}
- // Link keyword example:
- // {id:"l_rick",keys:["rickroll"],reply:"you got me",link:"https://www.youtube.com/watch?v=dQw4w9WgXcQ",linkLabel:"rickroll"}
+ S_("f_cunt","cunt","that's what you serve"),
+ S_("f_sex","sex/porn/horny/nudes/naked/nsfw/kinky/hentai/boobs","easy there, we're still counting down to your birthday keep this pg"),
+ S_("f_swear","fuck/fucking/shit/bitch/damn/dammit/ass/asshole/bastard/crap/dick/piss/bullshit",["excuse you","and you kiss me with that mouth huh"])
 ];
 /* ============================ END CONTENT ============================ */
 
 /* ============================== LOGIC =============================== */
 const $=id=>document.getElementById(id);
 const norm=s=>String(s).toLowerCase().replace(/ё/g,"е").normalize("NFKC").replace(/[^\p{L}\p{N}\s]/gu,"").replace(/\s+/g," ").trim();
-const comp=s=>norm(s).replace(/ /g,"");
+const comp=s=>/^[?\s]+$/.test(s)?"?":norm(s).replace(/ /g,"");
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const dayBefore=s=>{const[y,m,d]=s.split("-").map(Number);return ymd(new Date(y,m-1,d-1));};
 const TODAY=new URLSearchParams(location.search).get("date")||ymd(new Date()); // ?date=2026-12-25 for your own testing
 const isPH=s=>!s||/\[\[/.test(s);
+const locked=(s,r)=>/\[\[/.test(r)||(!r&&!s.link&&!s.img);
 const lev=(a,b)=>{const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length];};
 
-// build secrets list (songs + others)
 const ORD=["first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"];
 const ALL=SECRETS.map(s=>({...s,kind:"s"}));
 SONGS.forEach(([n,label,keys])=>{
@@ -224,6 +281,7 @@ const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function linkBtn(url,label){const a=el("a","btn",label||"open link");a.href=url;a.target="_blank";a.rel="noopener";return a;}
 function openLink(url){try{window.open(url,"_blank","noopener");}catch(e){}}
+function mini(src){const i=el("img","mini");i.src=src;i.alt="kiss";i.referrerPolicy="no-referrer";return i;}
 function letterCard(g){
   const c=el("div","gift");c.appendChild(el("h3",null,"day "+g.day));
   if(g.photo&&!isPH(g.photo)){const i=el("img");i.src=g.photo;i.alt="";c.appendChild(i);}
@@ -236,7 +294,6 @@ function say(txt,good,extra){
   if(extra)r.appendChild(extra);
   const o=$("out");o.textContent="";o.appendChild(r);return r;
 }
-
 function track(){
   $("segs").textContent="";
   let n=0;GIFTS.forEach(g=>{const on=!!S.gifts[g.day];if(on)n++;$("segs").appendChild(el("div","seg"+(on?" on":"")));});
@@ -245,7 +302,6 @@ function track(){
   $("sTxt").textContent="secrets found: "+f+" of "+total;
   $("sFill").style.width=(total?Math.min(100,f/total*100):0)+"%";
 }
-
 function collection(){
   const c=$("coll");c.textContent="";
   const gs=GIFTS.filter(g=>S.gifts[g.day]);
@@ -255,19 +311,17 @@ function collection(){
     const h=el("h3",null,"secrets");h.style.color="var(--acc2)";c.appendChild(h);
     found.forEach(a=>{
       const d=el("div","sec");d.appendChild(el("b",null,a.label||S.secrets[a.id].w||a.keys[0]));
-      d.appendChild(el("div",null,S.secrets[a.id].r||a.reply));
+      d.appendChild(el("div",null,S.secrets[a.id].r||a.reply||""));
+      if(a.img)d.appendChild(mini(a.img));
       if(a.link)d.appendChild(linkBtn(a.link,a.linkLabel));
       c.appendChild(d);
     });
   }
   if(S.poem){const d=el("div","gift");d.appendChild(el("h3",null,POEM_TITLE));d.appendChild(el("div","letter",POEM_TEXT));c.appendChild(d);}
 }
-
 function wrong(raw){
   const t=norm(raw),q=comp(raw);
-  // gibberish
   if(!/[aeiouyаеиоуыэюя]/.test(t)||/(.)\1{3,}/u.test(t)||/[bcdfghjklmnpqrstvwxz]{6,}/.test(t)||/[бвгджзйклмнпрстфхцчшщ]{6,}/.test(t))return say(GIBBERISH_REPLY);
-  // almost
   const words=t.split(" ").filter(w=>w.length>=3);
   for(const g of GIFTS){
     if(TODAY<dayBefore(g.date))continue;
@@ -281,16 +335,13 @@ function wrong(raw){
   let r;do{r=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&r===wrong.last);
   wrong.last=r;return say(r);
 }
-
 function handle(raw){
   const q=comp(raw);if(!q)return say(BLANK_REPLY);
-  // poem
   if(POEM_CODES.some(c=>comp(c)===q)){
     if(TODAY<POEM_UNLOCK_DATE||isPH(POEM_TEXT))return say(TODAY<POEM_UNLOCK_DATE?POEM_EARLY_REPLY:LOCKED_REPLY);
     if(!S.poem)S.poem={t:Date.now()};save();S.streak=0;
-    const d=el("div","letter",POEM_TEXT);return say(POEM_TITLE,true,d);
+    return say(POEM_TITLE,true,el("div","letter",POEM_TEXT));
   }
-  // main gifts
   const g=GIFTS.find(g=>g.codes.some(c=>comp(c)===q));
   if(g){
     if(TODAY<dayBefore(g.date))return say(LOCKED_REPLY);
@@ -299,37 +350,12 @@ function handle(raw){
     const extra=document.createDocumentFragment();
     if(g.link)extra.appendChild(linkBtn(g.link,g.linkLabel));
     extra.appendChild(letterCard(g));
-    const r=say(g.line||("gift "+g.day+" unlocked"),true,null);
-    r.appendChild(extra);
+    say(g.line||("gift "+g.day+" unlocked"),true,extra);
     if(g.link)setTimeout(()=>openLink(g.link),1800);
     return;
   }
-  // secrets
   const s=INDEX.get(q);
   if(s){
     const rep=s.replies?s.replies[Math.floor(Math.random()*s.replies.length)]:s.reply;
-    if(isPH(rep))return say(LOCKED_REPLY);
-    if(!S.secrets[s.id])S.secrets[s.id]={t:Date.now(),w:raw,r:rep};
-    S.streak=0;save();track();collection();
-    const b=s.link?linkBtn(s.link,s.linkLabel):null;
-    say(rep,true,b);
-    if(s.link)setTimeout(()=>openLink(s.link),1800);
-    return;
-  }
-  wrong(raw);
-}
-
-function tab(w){
-  $("home").classList.toggle("hide",w!=="home");$("coll").classList.toggle("hide",w!=="coll");
-  $("tHome").classList.toggle("on",w==="home");$("tColl").classList.toggle("on",w==="coll");
-}
-$("title").textContent=TITLE;$("q").placeholder=INPUT_PLACEHOLDER;
-/* sparkle background */
-const STARS=["♥","✦","♡","♥","✧"];
-for(let i=0;i<14;i++){const s=el("span","star",STARS[i%5]);s.style.left=(Math.random()*96)+"vw";s.style.top=(Math.random()*96)+"vh";s.style.fontSize=(8+Math.random()*10)+"px";s.style.animationDelay=(Math.random()*3)+"s";s.style.animationDuration=(4+Math.random()*4)+"s";if([0,2,3].includes(i%5)){s.style.color="#ffb3e6";s.style.textShadow="0 0 8px #ff8fd0";}document.body.appendChild(s);}
-$("tHome").onclick=()=>tab("home");$("tColl").onclick=()=>{collection();tab("coll");};
-$("f").onsubmit=e=>{e.preventDefault();const v=$("q").value;$("q").value="";handle(v);};
-track();collection();
-</script>
-</body>
-</html>
+    if(locked(s,rep))return say(LOCKED_REPLY);
+    if(!S.secrets[s.id])S.secrets
